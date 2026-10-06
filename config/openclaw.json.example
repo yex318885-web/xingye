@@ -76,15 +76,9 @@
       "zai": {
         "baseUrl": "https://open.bigmodel.cn/api/paas/v4",
         "api": "openai-completions",
-        "apiKey": "YOUR_ZAI_API_KEY"
-      },
-      "ollama": {
-        "baseUrl": "http://127.0.0.1:11434",
-        "api": "ollama",
-        "timeoutSeconds": 300,
+        "apiKey": "YOUR_ZAI_API_KEY",
         "models": [
-          { "id": "qwen3:8b", "name": "qwen3:8b", "reasoning": true, "input": ["text"] },
-          { "id": "deepseek-r1:8b", "name": "deepseek-r1:8b", "reasoning": true, "input": ["text"] }
+          { "id": "glm-5v-turbo", "name": "glm-5v-turbo", "input": ["text", "image"] }
         ]
       }
     }
