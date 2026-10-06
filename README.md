@@ -59,9 +59,12 @@ cp source/*.md ~/.openclaw/workspace/
 参照 `config/openclaw.json.example`，在 `~/.openclaw/openclaw.json` 中补充：
 
 - **文本模型**：`deepseek/deepseek-v4-pro`（或其他你惯用的模型）
+  - DeepSeek API key 由 `openclaw onboard` 向导写入外部 auth store（不在 `openclaw.json` 中），config 里只有 `auth.profiles."deepseek:default"` 的引用。
 - **图片理解**：智谱 `zai/glm-5v-turbo`（配置在 `tools.media.models`）
+- **记忆检索 embedding**：智谱 `embedding-3`（配置在 `memory.search`）
+  - ⚠️ **智谱 API key 要填两处**：`models.providers.zai.apiKey`（图片理解）和 `memory.search.remote.apiKey`（向量检索），两处必须是同一个 key，否则其中一条链路会静默失效。
 - **语音合成 TTS**：Edge TTS（provider `microsoft`，音色 `zh-CN-XiaoxiaoNeural`），**无需 API key**
-- **语音转写 STT**：本地 whisper（可选，包装脚本在 `workspace/tools/whisper-transcribe.py`）
+- **语音转写 STT**：本地 whisper（可选，包装脚本在 `workspace/tools/whisper-transcribe.py`，需把 config 里的 `<PYTHON_EXE>` 替换为你的 Python 可执行文件路径）
 
 ### 6. 配置渠道
 

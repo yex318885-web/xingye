@@ -16,18 +16,19 @@
 
 ## 语音
 
-- **转录（STT）**：本地 whisper `small` 模型，包装脚本 `workspace/tools/whisper-transcribe.py`。
+- **转录（STT）**：本地 whisper `small` 模型，包装脚本 `workspace/tools/whisper-transcribe.py`（脚本是本地私有文件，不在仓库中，需自行准备；config 里 `<PYTHON_EXE>` 替换为实际 Python 路径）。
   - whisper 依赖 ffmpeg；imageio-ffmpeg 的二进制被复制成 `~/.openclaw/bin/ffmpeg.exe` 并加入用户 PATH。
   - 用 `--initial_prompt "以下是普通话的句子。"` 强制输出简体（whisper 默认吐繁体）。
 - **合成（TTS）**：Edge TTS，provider `microsoft`，音色 `zh-CN-XiaoxiaoNeural`，rate -5%、pitch -3%。**不需要 API key**。
-- `tts.auto = inbound`：老师发语音才用语音回。
+- `tts.auto = inbound`（全局）：老师发语音才用语音回。
+  - 渠道覆盖：微信 `tts.auto = off`（永远不发语音，硬规则）；飞书 `tts.auto = inbound`（与全局一致，收到语音才回语音；想主动发语音条时由 agent 自行决定）。
 - **飞书能发原生语音条**（需 ffmpeg 转 Ogg/Opus）；**微信禁止发任何音频/文件附件**——插件 outbound 没有 voice_item 实现，会把 mp3 当「文件附件」发出（协议里本应是 VOICE 类型，属类型错配），2026-09-20 排查时标为疑似触发微信侧下行静默拦截。硬规则已写进 `IDENTITY.md` / `USER.md`。
 
 ## 主动消息
 
 - Heartbeat：`every 3h`，`activeHours 09:00-23:00`，`target: last`（发给最近联系人），自定义 prompt 让她有由头才发。
 - **前置条件：机器不能处于待机**。定时器在系统挂起期间不会触发，心跳只能等系统唤醒后补跑一次。这条是"从没收到过主动消息"的**主因**，详见「常开与电源」。
-- **已知偶发故障**：机器刚唤醒后的**补跑**那一次，收件人可能被写成 `user:o9cq808...@im.wechat`（多了 `user:` 前缀），微信返回 `sendMessage ret=-3 errmsg=invalid arguments`，cron 记为 `failed` 并进入 30 秒退避。正常会话内/正常时段的主动发送用不带前缀的 `o9cq808...@im.wechat`，是好的。
+- **已知偶发故障**：机器刚唤醒后的**补跑**那一次，收件人可能被写成 `user:WX_IM_ID@im.wechat`（多了 `user:` 前缀），微信返回 `sendMessage ret=-3 errmsg=invalid arguments`，cron 记为 `failed` 并进入 30 秒退避。正常会话内/正常时段的主动发送用不带前缀的 `WX_IM_ID@im.wechat`，是好的。
 - **排查入口**：`openclaw cron list` / `openclaw cron get <jobId>` / `openclaw cron runs <jobId>`；心跳任务的 `declarationKey` 是 `heartbeat:main`。注意 cron 配置**已不在** `~/.openclaw/cron/jobs.json`（该路径只是日志里的 storeKey，文件已不存在）。
 
 ## 记忆检索
@@ -122,7 +123,7 @@ liveness heartbeat delayed: overdue=12827949ms    → 冻了 3.56 小时
 
 ## 运维脚本（源码在 `E:\ai`）
 
-四个自己写的运维脚本，**源码统一放 `E:\ai`**（**不在** `~/.openclaw/tools` —— 那个目录是临时建的，已删除）；日志仍写在 `~/.openclaw/logs/`。这样代码在 E 盘、状态留在 `.openclaw`，换盘或重装都不丢历史记录。
+四个自己写的运维脚本，**源码统一放 `E:\ai`**（**不在** `~/.openclaw/tools` —— 那个目录是临时建的，已删除；**也不在 git 仓库**，属本地私有文件，需自行备份）；日志仍写在 `~/.openclaw/logs/`。这样代码在 E 盘、状态留在 `.openclaw`，换盘或重装都不丢历史记录。
 
 | 文件 | 用途 | 常用命令 |
 |---|---|---|
@@ -140,4 +141,4 @@ liveness heartbeat delayed: overdue=12827949ms    → 冻了 3.56 小时
 
 - 人格：`SOUL.md`（性格/情绪/内心）、`IDENTITY.md`（名字形象）
 - 用户模型：`USER.md`
-- 梦境日记：`DREAMS.md`，原始语料在 `memory/.dreams/session-corpus/`
+- 梦境日记：`DREAMS.md`（运行时由 agent 维护的精选梦境记录，不在仓库中），原始语料在 `memory/.dreams/session-corpus/`

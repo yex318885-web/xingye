@@ -51,7 +51,7 @@
       "models": [
         {
           "type": "cli",
-          "command": "D:\\Python312\\python.exe",
+          "command": "<PYTHON_EXE>",
           "args": ["C:\\Users\\<YOU>\\.openclaw\\workspace\\tools\\whisper-transcribe.py", "{{AttachmentPath}}"],
           "timeoutSeconds": 300,
           "capabilities": ["audio"]
@@ -97,7 +97,7 @@
       "renderMode": "raw",
       "streaming": { "mode": "off" },
       "typingIndicator": false,
-      "tts": { "auto": "always" }
+      "tts": { "auto": "inbound" }
     }
   },
   "tts": {
